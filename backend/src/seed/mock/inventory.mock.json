@@ -70,8 +70,8 @@
     "bloodBankId": "b_d",
     "bloodGroup": "O+",
     "component": "prbc",
-    "unitsAvailable": 0,
-    "updatedMinutesAgo": 45,
+    "unitsAvailable": 4,
+    "updatedMinutesAgo": 15,
     "isMock": true
   },
   {
@@ -92,6 +92,14 @@
     "isMock": true
   },
 
+  {
+    "bloodBankId": "b_f",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 3,
+    "updatedMinutesAgo": 18,
+    "isMock": true
+  },
   {
     "bloodBankId": "b_f",
     "bloodGroup": "O+",

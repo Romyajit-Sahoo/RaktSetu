@@ -250,7 +250,7 @@ describe('Phase 2: Models, Indexes, Audit, Seed & Geo', () => {
     expect(first.hospitals).toBe(3);
     expect(first.bloodBanks).toBe(6);
     expect(first.donors).toBe(12);
-    expect(first.inventoryItems).toBe(13);
+    expect(first.inventoryItems).toBe(14);
 
     const second = await seed();
     expect(second.consentRecords).toBe(0);
@@ -264,7 +264,7 @@ describe('Phase 2: Models, Indexes, Audit, Seed & Geo', () => {
   test('geo.js returns nearby blood banks sorted nearest-first by distanceKm', async () => {
     await seed();
 
-    // Query near Demo Blood Bank A [85.825, 20.27] within 50 km
+    // Query near Capital Hospital Blood Bank [85.825, 20.27] within 50 km
     const results = await findNearbyBloodBanks({
       lng: 85.825,
       lat: 20.27,
@@ -272,9 +272,9 @@ describe('Phase 2: Models, Indexes, Audit, Seed & Geo', () => {
     });
 
     expect(results.length).toBe(6);
-    expect(results[0].name).toBe('Demo Blood Bank A');
+    expect(results[0].name).toBe('Capital Hospital Blood Bank');
     expect(results[0].distanceKm).toBe(0);
-    expect(results[results.length - 1].name).toBe('Demo Blood Bank C');
+    expect(results[results.length - 1].name).toBe('SCB Medical College Blood Bank');
 
     for (let i = 1; i < results.length; i += 1) {
       expect(results[i].distanceKm).toBeGreaterThanOrEqual(results[i - 1].distanceKm);

@@ -193,7 +193,9 @@ describe('CR-001 Automatic Donor Alert Flow', () => {
       <FindDonorsView
         trackingToken="tok_exp"
         requestId="req_exp"
-        fallbackBanks={[{ bloodBankId: 'b_c', name: 'Demo Blood Bank C', phone: '0671-0000003' }]}
+        fallbackBanks={[
+          { bloodBankId: 'b_c', name: 'SCB Medical College Blood Bank', phone: '0671-0000003' },
+        ]}
         onSearchMoreBanks={vi.fn()}
         onHelp={vi.fn()}
       />
@@ -208,7 +210,7 @@ describe('CR-001 Automatic Donor Alert Flow', () => {
     expect(
       screen.getByRole('link', { name: /Call State Blood Helpline \(104\)/i })
     ).toHaveAttribute('href', 'tel:104');
-    expect(screen.getByText(/Demo Blood Bank C/i)).toBeInTheDocument();
+    expect(screen.getByText(/SCB Medical College Blood Bank/i)).toBeInTheDocument();
   });
 
   it('renders unreviewed badge, unticked share-phone checkbox, and expiry/flag updates on DonorDashboard (CR1.14)', async () => {

@@ -529,7 +529,7 @@ describe('CR-001: Automatic Donor Alert Flow, Safeguards, Privacy & Mock Mode', 
     expect(regDonor.status).toBe(201);
     expect(regDonor.body.data.displayName).toBe('Real V.');
 
-    // Reset mock data to stock_available -> Demo Blood Bank A has 6 fresh O+ PRBC units; real donor stays intact
+    // Reset mock data to stock_available -> Capital Hospital Blood Bank has 6 fresh O+ PRBC units; real donor stays intact
     const resetRes = await request(app)
       .post('/api/v1/dev/mock/reset')
       .send({ scenario: 'stock_available' });
@@ -545,7 +545,7 @@ describe('CR-001: Automatic Donor Alert Flow, Safeguards, Privacy & Mock Mode', 
       radiusKm: 25,
     });
     expect(bankSearchRes.status).toBe(200);
-    const bankA = bankSearchRes.body.data.find((b) => b.name === 'Demo Blood Bank A');
+    const bankA = bankSearchRes.body.data.find((b) => b.name === 'Capital Hospital Blood Bank');
     expect(bankA.reportedUnits).toBe(6);
     expect(bankA.stockBadge).toBe('green');
 

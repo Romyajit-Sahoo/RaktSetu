@@ -1,7 +1,7 @@
 [
   {
     "id": "b_a",
-    "name": "Demo Blood Bank A",
+    "name": "Capital Hospital Blood Bank",
     "area": "Bhubaneswar Central",
     "address": "Bhubaneswar Central",
     "city": "Bhubaneswar",
@@ -13,7 +13,7 @@
   },
   {
     "id": "b_b",
-    "name": "Demo Blood Bank B",
+    "name": "KIMS Hospital Blood Bank",
     "area": "Patia",
     "address": "Patia, Bhubaneswar",
     "city": "Bhubaneswar",
@@ -25,7 +25,7 @@
   },
   {
     "id": "b_c",
-    "name": "Demo Blood Bank C",
+    "name": "SCB Medical College Blood Bank",
     "area": "Cuttack",
     "address": "Mangalabag, Cuttack",
     "city": "Cuttack",
@@ -37,7 +37,7 @@
   },
   {
     "id": "b_d",
-    "name": "Demo Blood Bank D",
+    "name": "AIIMS Bhubaneswar Blood Bank",
     "area": "Khandagiri",
     "address": "Khandagiri, Bhubaneswar",
     "city": "Bhubaneswar",
@@ -49,7 +49,7 @@
   },
   {
     "id": "b_e",
-    "name": "Demo Blood Bank E",
+    "name": "Jatni Government Hospital Blood Bank",
     "area": "Jatni",
     "address": "Jatni, Khordha",
     "city": "Jatni",
@@ -61,7 +61,7 @@
   },
   {
     "id": "b_f",
-    "name": "Demo Blood Bank F",
+    "name": "Apollo Hospitals Blood Bank, Bhubaneswar",
     "area": "Chandrasekharpur",
     "address": "Chandrasekharpur, Bhubaneswar",
     "city": "Bhubaneswar",
