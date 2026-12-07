@@ -1,0 +1,100 @@
+{
+  "app": {
+    "name": "RaktaSetu AI",
+    "shortName": "RaktaSetu",
+    "tagline": "Emergency blood coordination"
+  },
+  "nav": {
+    "back": "Back",
+    "home": "Home",
+    "listen": "Listen",
+    "help": "Help",
+    "staffLogin": "Staff login",
+    "languageLabel": "Choose language",
+    "switchToOdia": "Switch language to Odia",
+    "switchToHindi": "Switch language to Hindi",
+    "switchToEnglish": "Switch language to English"
+  },
+  "home": {
+    "question": "Do you need blood?",
+    "needBlood": "I need blood",
+    "needBloodSub": "Speak, take a photo, or choose with buttons",
+    "findBanks": "Find blood banks",
+    "trackRequest": "Track my request",
+    "becomeDonor": "Become a donor",
+    "systemStatus": "Service status",
+    "checkingStatus": "Checking connection...",
+    "backendOnline": "Connected to server",
+    "backendOffline": "Server offline — offline draft mode ready"
+  },
+  "routes": {
+    "request": {
+      "title": "Request blood",
+      "subtitle": "Tell us what blood is needed. No sign-up required.",
+      "phaseNote": "Voice, slip photo, and button request steps will be added here."
+    },
+    "track": {
+      "title": "Track my request",
+      "subtitle": "Follow live progress using your request tracking link.",
+      "phaseNote": "Live 5-step progress tracking will be added here."
+    },
+    "banks": {
+      "title": "Find blood banks",
+      "subtitle": "Search nearby blood banks and reported stock.",
+      "reportedNote": "Stock shown is reported. Always confirm with the blood bank.",
+      "phaseNote": "Geospatial blood-bank list and map will be added here."
+    },
+    "login": {
+      "title": "Donor and staff login",
+      "subtitle": "Sign in to open your dashboard.",
+      "roleNotice": "Patients do not need a login.",
+      "phaseNote": "Authentication form and role redirect will be added in Phase 3."
+    },
+    "donor": {
+      "title": "Donor dashboard",
+      "subtitle": "View blood alerts, reply, and manage your consent."
+    },
+    "coordinator": {
+      "title": "Hospital coordinator dashboard",
+      "subtitle": "Verify requests, call willing donors, and update status."
+    },
+    "bloodbank": {
+      "title": "Blood bank dashboard",
+      "subtitle": "Update reported blood stock and confirm availability."
+    },
+    "admin": {
+      "title": "Admin dashboard",
+      "subtitle": "Approve hospitals and blood banks, and view audit logs."
+    },
+    "notFound": {
+      "title": "Page not found",
+      "message": "This screen does not exist. Go back to the home page.",
+      "goHome": "Go to home"
+    }
+  },
+  "common": {
+    "loading": "Please wait...",
+    "retry": "Try again",
+    "helpTitle": "Need urgent help?",
+    "helpMessage": "Call the state blood helpline or ask a hospital staff member.",
+    "close": "Close",
+    "protectedNotice": "Protected dashboard shell",
+    "notSent": "Not sent yet",
+    "confirmYes": "Yes, this is correct",
+    "speak": "Speak"
+  },
+  "errors": {
+    "NETWORK_ERROR": "No internet connection. Please check your network.",
+    "TIMEOUT": "The server took too long to respond. Please try again.",
+    "VALIDATION_ERROR": "Please check the information entered.",
+    "UNAUTHENTICATED": "Please sign in to continue.",
+    "FORBIDDEN": "You do not have permission to open this page.",
+    "NOT_FOUND": "Requested information was not found.",
+    "CONFLICT": "This action cannot be done right now.",
+    "AI_LOW_CONFIDENCE": "We could not understand clearly. Please try again or use buttons.",
+    "RATE_LIMITED": "Too many requests. Please wait a moment and try again.",
+    "AI_PROVIDER_ERROR": "Voice service is unavailable right now. Please use buttons.",
+    "INTERNAL_ERROR": "Something went wrong on our server. Please try again.",
+    "UNKNOWN_ERROR": "Something went wrong. Please try again."
+  }
+}
