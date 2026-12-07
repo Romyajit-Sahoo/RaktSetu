@@ -46,8 +46,8 @@ Similar existing products: RaktKhoj, Friends2Support, BloodConnect, Simply Blood
 | **Whisper Flow free tier (speech) + Gemini free tier (extraction)** | Team decision. Both are free tiers. Each sits behind an adapter so it can be swapped if limits or language support fall short |
 | **No TensorFlow** | We use pretrained models. Nothing to train |
 | **Guest patients, no login** | Forcing sign-up in an emergency defeats the purpose |
-| **Hospital verifies before donors are alerted** | Stops spam and fake requests |
-| **Coordinator tap-to-call is the primary donor path** | Web push is not guaranteed to reach a donor in time |
+| **Hospital reviews in parallel (no gate on alerts)** | CR-001 removes verification gating on donor alerts for speed; safeguards (waves, cooldown, 24h cap, daily limits) and coordinator "Flag as fake" limit abuse |
+| **Coordinator tap-to-call + optional donor phone sharing** | Web push is not guaranteed; donors may optionally opt in to share their phone with the patient when replying willing |
 | **Confirmation screen before any request is created** | Prevents AI misunderstandings creating wrong emergency requests |
 | **Pre-recorded audio for fixed screens** | More reliable than synthetic Odia voices |
 | **MongoDB with 2dsphere** | Native geospatial search for banks and donors |
@@ -80,9 +80,9 @@ Exactly **4 dashboards** plus public patient screens.
 6. Location: GPS, PIN code, district or spoken landmark. **Patient location and hospital location are separate fields**
 7. Contact phone number (no password). System returns a **long random tracking link**, never a sequential ID
 8. Backend searches blood banks. Results show distance, stock badge (green, yellow, red), last updated time, Call and Directions buttons, audio read-aloud
-9. If stock is missing, outdated or too far: offer "Find donors"
-10. After hospital verification, nearby consenting donors are alerted
-11. Donors tap "I'm willing" or "Not available"
+9. If stock is missing, outdated or too far: offer **"Find donors near me"** (`POST /requests/:trackingToken/donor-alerts`)
+10. Nearby consenting compatible donors are alerted immediately in waves (no hospital gate), subject to cooldown, wave size (`ALERT_WAVE_SIZE`), 24h cap, and daily phone/IP limits. Hospital review (`reviewStatus`: `unreviewed` | `reviewed` | `flagged`) runs in parallel
+11. Donors tap **"I'm willing"** (with an unticked-by-default option to share their phone number with the patient) or **"Not available"**. Willing donors (first name + initial and distance, plus Call button only if shared) appear live on the patient's screen; waiting/unavailable appear as counts only
 12. Coordinator calls willing donors. Qualified staff screen them. Request is fulfilled or closed
 13. Tracking page shows live 5-step progress with audio
 
@@ -92,14 +92,14 @@ Exactly **4 dashboards** plus public patient screens.
 
 1. Register once with phone, blood group, approximate location, last donation date
 2. Give explicit, separate consents: be contacted, use location for matching, receive notifications
-3. Receive alert (web push if allowed, plus dashboard): blood group, component, general area, request reference only
-4. Tap "I'm willing" or "Not available". Coordinator is notified
+3. Receive alert (web push if allowed, plus live dashboard card) with `⚠ Not yet reviewed by hospital` badge until reviewed: blood group, component, general area, request reference only
+4. Tap "I'm willing" (with unticked-by-default `"Share my phone number with the patient's family"` checkbox) or "Not available". Patient (if opted in) and coordinator are notified live
 5. Can withdraw consent anytime. Withdrawal is honoured immediately
 
 ## 9. Hospital coordinator journey
 
-1. Log in, see live new requests (Socket.IO)
-2. Verify the request in one tap. Verification unlocks donor alerts
+1. Log in, see live new requests (Socket.IO) tagged `"Not yet reviewed"` with a live donor alert panel (sent, willing, waiting, unavailable)
+2. Review in parallel: tap **Mark reviewed** or **Flag as fake** (which cancels the request, expires pending alerts, and notifies donors). Alerts do not wait for review
 3. See blood-bank results and donor responses
 4. Tap-to-call willing donors, coordinate with blood-bank professionals
 5. Update status. Every action is written to the audit log
@@ -107,15 +107,17 @@ Exactly **4 dashboards** plus public patient screens.
 
 ## 10. Request status state machine
 
-`submitted` → `awaiting_verification` → `verified` → `bank_search` → `donor_search` → `donor_responded` → `hospital_coordination` → `medical_screening` → `fulfilled`
+`submitted` → `bank_search` → `donor_search` → `donor_responded` → `hospital_coordination` → `medical_screening` → `fulfilled`
 
-Side states: `escalated`, `cancelled`, `closed`.
+Side states: `escalated`, `cancelled` (patient cancel or coordinator flag), `closed`.
+
+Parallel review field (`reviewStatus`): `unreviewed` (default) | `reviewed` | `flagged`.
 
 Rules:
-- Status changes come only from real backend events or authorised staff
+- Status changes come only from real backend events or authorised staff (`donor_search` starts when the patient taps "Find donors near me")
 - "Submitted" is shown only after the server stores the request
 - "Fulfilled" requires authorised hospital or blood-bank confirmation
-- Blood-bank search may start immediately. Verification gates only donor alerts
+- `reviewStatus` never blocks donor alerts; flagging as fake cancels the request and notifies alerted donors
 
 ## 11. Failure design (20 judging points and tie-breaker)
 
@@ -124,8 +126,8 @@ Rules:
 | Speech misheard or low confidence | Confirmation screen, then form or helper fallback |
 | No internet | Draft in IndexedDB, orange "Not sent yet" badge, auto-sync |
 | No stock, no donor reply within the limit | Escalate to coordinator, show other banks and state helpline |
-| Hospital does not verify in time | Reminder to coordinator, then admin |
-| Fake or spam request | Remains unverified, no donor alerts, rate limits |
+| Hospital does not review in time | Parallel reminder to coordinator, then admin (alerts are not blocked) |
+| Fake or spam request | Safeguards (cooldown, wave size, 24h donor cap, phone/IP daily limits) + coordinator **Flag as fake** cancels alerts and notifies donors |
 | AI unsure or slip unreadable | Say so, offer form, helper mode or human call |
 | Socket disconnect | Page re-fetches current status on reconnect |
 

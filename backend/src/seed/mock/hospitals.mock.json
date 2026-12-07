@@ -1,0 +1,32 @@
+[
+  {
+    "id": "h_aiims",
+    "name": "AIIMS Bhubaneswar",
+    "city": "Bhubaneswar",
+    "address": "Sijua, Patrapada, Bhubaneswar",
+    "phone": "0674-0000101",
+    "location": { "type": "Point", "coordinates": [85.7746, 20.2318] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "h_capital",
+    "name": "Capital Hospital Bhubaneswar",
+    "city": "Bhubaneswar",
+    "address": "Unit 6, Bhubaneswar",
+    "phone": "0674-0000102",
+    "location": { "type": "Point", "coordinates": [85.8399, 20.2661] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "h_scb",
+    "name": "SCB Medical College Cuttack",
+    "city": "Cuttack",
+    "address": "Mangalabag, Cuttack",
+    "phone": "0671-0000103",
+    "location": { "type": "Point", "coordinates": [85.833, 20.469] },
+    "verified": true,
+    "isMock": true
+  }
+]

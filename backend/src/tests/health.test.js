@@ -13,6 +13,8 @@ describe('Phase 1 Backend Foundation', () => {
         status: 'ok',
         db: 'disconnected',
         aiMockMode: true,
+        mockMode: true,
+        mockScenario: 'no_stock',
       },
     });
   });

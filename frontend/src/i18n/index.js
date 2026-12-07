@@ -14,6 +14,19 @@ export const SUPPORTED_LANGUAGES = [
 
 const SUPPORTED_CODES = new Set(SUPPORTED_LANGUAGES.map((l) => l.code));
 
+/**
+ * Returns true if the user has already chosen/saved a supported language in localStorage.
+ * @returns {boolean}
+ */
+export function hasSavedLanguage() {
+  try {
+    const saved = window.localStorage.getItem(LANG_STORAGE_KEY);
+    return Boolean(saved && SUPPORTED_CODES.has(saved));
+  } catch {
+    return false;
+  }
+}
+
 export function getSavedLanguage() {
   try {
     const saved = window.localStorage.getItem(LANG_STORAGE_KEY);

@@ -8,6 +8,8 @@ function getHealth(_req, res) {
       status: 'ok',
       db: getDbStatus(),
       aiMockMode: env.aiMockMode,
+      mockMode: env.mockMode,
+      mockScenario: env.mockScenario,
     },
   });
 }

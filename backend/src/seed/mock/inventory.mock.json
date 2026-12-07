@@ -1,0 +1,111 @@
+[
+  {
+    "bloodBankId": "b_a",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 0,
+    "updatedMinutesAgo": 20,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_a",
+    "bloodGroup": "O-",
+    "component": "prbc",
+    "unitsAvailable": 1,
+    "updatedMinutesAgo": 20,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_a",
+    "bloodGroup": "A+",
+    "component": "prbc",
+    "unitsAvailable": 5,
+    "updatedMinutesAgo": 20,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_a",
+    "bloodGroup": "B+",
+    "component": "prbc",
+    "unitsAvailable": 3,
+    "updatedMinutesAgo": 20,
+    "isMock": true
+  },
+
+  {
+    "bloodBankId": "b_b",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 2,
+    "updatedMinutesAgo": 2880,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_b",
+    "bloodGroup": "A+",
+    "component": "whole_blood",
+    "unitsAvailable": 4,
+    "updatedMinutesAgo": 2880,
+    "isMock": true
+  },
+
+  {
+    "bloodBankId": "b_c",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 6,
+    "updatedMinutesAgo": 30,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_c",
+    "bloodGroup": "B-",
+    "component": "plasma",
+    "unitsAvailable": 2,
+    "updatedMinutesAgo": 30,
+    "isMock": true
+  },
+
+  {
+    "bloodBankId": "b_d",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 0,
+    "updatedMinutesAgo": 45,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_d",
+    "bloodGroup": "O+",
+    "component": "platelets",
+    "unitsAvailable": 4,
+    "updatedMinutesAgo": 45,
+    "isMock": true
+  },
+
+  {
+    "bloodBankId": "b_e",
+    "bloodGroup": "O+",
+    "component": "prbc",
+    "unitsAvailable": 3,
+    "updatedMinutesAgo": 10080,
+    "isMock": true
+  },
+
+  {
+    "bloodBankId": "b_f",
+    "bloodGroup": "O+",
+    "component": "whole_blood",
+    "unitsAvailable": 1,
+    "updatedMinutesAgo": 60,
+    "isMock": true
+  },
+  {
+    "bloodBankId": "b_f",
+    "bloodGroup": "AB+",
+    "component": "prbc",
+    "unitsAvailable": 2,
+    "updatedMinutesAgo": 60,
+    "isMock": true
+  }
+]

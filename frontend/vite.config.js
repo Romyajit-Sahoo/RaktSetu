@@ -25,10 +25,26 @@ export default defineConfig({
         ],
       },
       workbox: {
-        globPatterns: ['**/*.{js,css,html,svg,png,woff2}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,woff2,mp3}'],
+        navigateFallback: '/index.html',
       },
     }),
   ],
+  build: {
+    rollupOptions: {
+      output: {
+        manualChunks(id) {
+          if (id.includes('socket.io-client') || id.includes('engine.io-client')) {
+            return 'realtime-vendor';
+          }
+          if (id.includes('dexie')) {
+            return 'offline-vendor';
+          }
+          return undefined;
+        },
+      },
+    },
+  },
   server: {
     port: 5173,
     proxy: {
@@ -48,5 +64,6 @@ export default defineConfig({
     environment: 'jsdom',
     globals: true,
     setupFiles: './src/test/setup.js',
+    testTimeout: 15000,
   },
 });

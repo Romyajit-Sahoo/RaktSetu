@@ -60,7 +60,7 @@ Existing systems (for example e-RaktKosh) hold blood-bank and donor data, but ar
 | P-07 | No account needed. Collect only a contact phone number | Must |
 | P-08 | After creation, return a long random tracking link and show a "save this" prompt | Must |
 | P-09 | Show nearby blood banks with distance, stock badge, last updated time, Call and Directions buttons | Must |
-| P-10 | If stock is not confirmed, outdated or too far, offer "Find donors" | Must |
+| P-10 | If stock is not confirmed, outdated or too far, offer "Find donors near me" which immediately alerts nearby consenting donors in safeguarded waves (no hospital gate) and streams willing replies (first name + initial, distance, Call only if donor opted in) | Must |
 | P-11 | Live tracking page with a 5-step icon progress bar and audio, updated in real time | Must |
 | P-12 | Helper mode records who submitted and whether the patient agreed | Should |
 | P-13 | Saved offline drafts with a "Not sent yet" badge. Auto-sync on reconnect | Must |
@@ -72,7 +72,7 @@ Existing systems (for example e-RaktKosh) hold blood-bank and donor data, but ar
 |---|---|---|
 | D-01 | Register with blood group, approximate location, phone, last donation date | Must |
 | D-02 | Separate explicit consents: be contacted, use location, receive notifications | Must |
-| D-03 | Receive alerts (web push if allowed, plus dashboard) with minimum information | Must |
+| D-03 | Receive alerts (web push if allowed, plus live dashboard card) with minimum information and `"Not yet reviewed by hospital"` badge when unreviewed; optionally opt in (unticked by default) to share phone with patient | Must |
 | D-04 | Reply "I'm willing" or "Not available" in one tap | Must |
 | D-05 | Withdraw consent at any time, honoured immediately | Must |
 | D-06 | View own response history | Could |
@@ -83,7 +83,7 @@ Existing systems (for example e-RaktKosh) hold blood-bank and donor data, but ar
 |---|---|---|
 | H-01 | Secure login with role-based access | Must |
 | H-02 | See new requests live | Must |
-| H-03 | Verify a request in one tap. Verification unlocks donor alerts | Must |
+| H-03 | Review requests in parallel (`Mark reviewed` or `Flag as fake` to cancel and notify donors); alerts are not gated on review | Must |
 | H-04 | View blood-bank results and donor responses | Must |
 | H-05 | Tap-to-call willing donors. Donor phones are visible only to coordinators | Must |
 | H-06 | Update status, and close as fulfilled or cancelled | Must |
@@ -122,11 +122,12 @@ Existing systems (for example e-RaktKosh) hold blood-bank and donor data, but ar
 ## 7. Functional rules
 
 ### 7.1 Request status flow
-`submitted` → `awaiting_verification` → `verified` → `bank_search` → `donor_search` → `donor_responded` → `hospital_coordination` → `medical_screening` → `fulfilled`
-Side states: `escalated`, `cancelled`, `closed`.
+`submitted` → `bank_search` → `donor_search` → `donor_responded` → `hospital_coordination` → `medical_screening` → `fulfilled`
+Side states: `escalated`, `cancelled` (patient cancel or coordinator flag), `closed`.
+Parallel field: `reviewStatus` (`unreviewed` | `reviewed` | `flagged`).
 
 - Status changes come only from real backend events or authorised staff
-- Blood-bank search may start immediately. Verification gates donor alerts
+- Donor alerts start immediately when the patient taps "Find donors near me" (subject to wave, cooldown, 24h donor cap, and daily phone/IP safeguards); hospital review runs in parallel
 - "Fulfilled" requires authorised confirmation
 
 ### 7.2 Blood-bank search
@@ -136,8 +137,8 @@ Filter by blood group, component, units, distance and freshness. Display reporte
 Use configurable compatibility rules per component, proximity, recorded consent, a preliminary deferral filter (configurable) and current availability. Output is a list of **potential** donors only.
 
 ### 7.4 Escalation (configurable timers)
-- No verification within the limit (default 10 minutes): remind the coordinator, then the admin
-- No donor response within the limit (default 30 minutes): escalate to the coordinator and show other banks and the helpline
+- No hospital review within the limit (default `VERIFY_TIMEOUT_MIN=10` minutes): remind the coordinator, then the admin (without blocking donor waves)
+- No donor response within the limit (default `DONOR_TIMEOUT_MIN=30` minutes) or final wave ends without willing donors: escalate to the coordinator and show other banks and the helpline
 
 ## 8. Non-functional requirements
 

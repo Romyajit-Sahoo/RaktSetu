@@ -1,0 +1,13 @@
+{
+  "bloodGroup": "O+",
+  "component": "prbc",
+  "units": 2,
+  "urgency": "critical",
+  "hospital": { "hospitalId": "h_aiims", "name": "AIIMS Bhubaneswar" },
+  "patientLocation": { "type": "Point", "coordinates": [85.8245, 20.2961] },
+  "hospitalLocation": { "type": "Point", "coordinates": [85.7746, 20.2318] },
+  "contactPhone": "9200000001",
+  "language": "hi",
+  "createdVia": "form",
+  "isMock": true
+}

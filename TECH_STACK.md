@@ -115,6 +115,10 @@ Anything outside this list needs a one-line justification, per `AGENTS.md`. The 
 | `AI_MOCK_MODE` | `true` for keyless demo mode |
 | `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY` | Web Push |
 | `VERIFY_TIMEOUT_MIN`, `DONOR_TIMEOUT_MIN` | Escalation timers |
+| `STATE_HELPLINE` | Helpline shown on escalated requests |
+| `ALERT_WAVE_SIZE`, `WAVE_RADIUS_KM`, `ALERT_COOLDOWN_MIN`, `WAVE_WAIT_MIN`, `ALERT_EXPIRY_MIN` | CR-001 wave matching, cooldown, and alert expiry safeguards |
+| `MAX_ALERTS_PER_DONOR_24H`, `MAX_ALERT_REQUESTS_PER_PHONE_DAY`, `MAX_ALERT_REQUESTS_PER_IP_DAY` | CR-001 donor fatigue cap and daily request limits |
+| `MOCK_MODE`, `MOCK_SCENARIO`, `MOCK_AUTO_RESPOND`, `MOCK_RESPONSE_DELAY_SEC`, `MOCK_WILLING_RATE`, `MOCK_SHARE_PHONE_RATE` | CR-001 mock donor alert & auto-responder settings |
 
 `.env` is git-ignored. `.env.example` contains blank values only.
 

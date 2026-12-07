@@ -1,6 +1,15 @@
-# ai-service (Placeholder)
+# ai-service
 
-Optional Python microservice for self-hosted **AI4Bharat IndicConformer** Odia speech-to-text fallback.
+Optional FastAPI microservice for self-hosted **AI4Bharat IndicConformer** Odia speech-to-text fallback (`T7.6`).
 
-- **Status:** Phase 1 placeholder (implementation deferred to Phase 7, task `T7.6`, if Phase 0 Odia accuracy checks in `docs/ai-checks.md` require it).
-- **Local/keyless mode:** The backend runs with `AI_MOCK_MODE=true` without requiring this service to be running.
+## Endpoints
+- `GET /health`: returns service status and configured `INDIC_MODEL_ID`.
+- `POST /transcribe`: accepts multipart `audio` and `language` (`or`), reads audio in memory without persisting files or logging transcripts, and returns mock Odia output when `AI_MOCK_MODE=true`.
+
+## Running locally
+```bash
+pip install -r requirements.txt
+uvicorn app:app --host 0.0.0.0 --port 8001
+```
+
+> **Local/keyless mode:** The Node.js backend runs end-to-end with `AI_MOCK_MODE=true` without requiring this service to be running.

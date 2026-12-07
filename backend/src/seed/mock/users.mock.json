@@ -1,0 +1,41 @@
+[
+  {
+    "role": "admin",
+    "name": "Demo Admin",
+    "phone": "9100000001",
+    "password": "Demo@1234",
+    "isMock": true
+  },
+  {
+    "role": "coordinator",
+    "name": "Demo Coordinator",
+    "phone": "9100000002",
+    "password": "Demo@1234",
+    "hospitalId": "h_aiims",
+    "isMock": true
+  },
+  {
+    "role": "bloodbank",
+    "name": "Demo Bank Staff",
+    "phone": "9100000003",
+    "password": "Demo@1234",
+    "bloodBankId": "b_a",
+    "isMock": true
+  },
+  {
+    "role": "donor",
+    "name": "Anita D.",
+    "phone": "9000000001",
+    "password": "Demo@1234",
+    "donorId": "d_01",
+    "isMock": true
+  },
+  {
+    "role": "donor",
+    "name": "Rahul S.",
+    "phone": "9000000002",
+    "password": "Demo@1234",
+    "donorId": "d_02",
+    "isMock": true
+  }
+]

@@ -6,7 +6,18 @@ import { AppRoutes } from '../App';
 import { clearAuthSession, setAuthSession } from '../utils/authStorage';
 
 vi.mock('../services/api', () => ({
+  default: {
+    get: vi.fn().mockResolvedValue([]),
+  },
   checkHealth: vi.fn().mockResolvedValue({ status: 'ok', db: 'disconnected', aiMockMode: true }),
+}));
+
+vi.mock('../services/socket', () => ({
+  createSocketConnection: vi.fn(() => ({
+    on: vi.fn(),
+    off: vi.fn(),
+    disconnect: vi.fn(),
+  })),
 }));
 
 function renderAt(initialEntry) {
@@ -43,9 +54,10 @@ describe('RaktaSetu Phase 1 shell', () => {
     expect(document.documentElement.lang).toBe('hi');
   });
 
-  it('renders public patient routes without login', () => {
+  it('renders public patient routes without login', async () => {
     renderAt('/banks');
     expect(screen.getByRole('heading', { name: /Find blood banks/i })).toBeInTheDocument();
+    expect(await screen.findByText(/No blood banks found nearby/i)).toBeInTheDocument();
   });
 
   it('redirects unauthenticated guests away from protected dashboards', () => {
@@ -53,11 +65,11 @@ describe('RaktaSetu Phase 1 shell', () => {
     expect(screen.getByRole('heading', { name: /Donor and staff login/i })).toBeInTheDocument();
   });
 
-  it('allows access to protected dashboard when session role matches', () => {
+  it('allows access to protected dashboard when session role matches', async () => {
     setAuthSession({ accessToken: 'synthetic-test-token', role: 'coordinator' });
     renderAt('/coordinator');
     expect(
-      screen.getByRole('heading', { name: /Hospital coordinator dashboard/i })
+      await screen.findByRole('heading', { name: /Hospital coordinator dashboard/i })
     ).toBeInTheDocument();
   });
 });

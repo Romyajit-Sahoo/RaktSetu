@@ -1,6 +1,12 @@
 import api, { checkHealth } from '../services/api';
 import { AppError, getErrorMessage, normalizeApiError } from '../utils/errorHandler';
-import { clearAuthSession, setAuthSession } from '../utils/authStorage';
+import {
+  clearAuthSession,
+  getAccessToken,
+  getAuthSession,
+  SESSION_EXPIRED_EVENT,
+  setAuthSession,
+} from '../utils/authStorage';
 
 describe('API client and errorHandler', () => {
   beforeEach(() => {
@@ -59,5 +65,89 @@ describe('API client and errorHandler', () => {
 
     const msg = getErrorMessage(timeoutErr, (key) => `translated:${key}`);
     expect(msg).toBe('translated:errors.TIMEOUT');
+  });
+
+  it('refreshes access token once on 401 and retries original request', async () => {
+    setAuthSession({
+      accessToken: 'expired-token',
+      refreshToken: 'valid-refresh',
+      role: 'donor',
+    });
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({
+          success: false,
+          error: { code: 'UNAUTHENTICATED', message: 'Expired' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({
+          success: true,
+          data: { accessToken: 'fresh-token' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({
+          success: true,
+          data: { id: 'u_1', role: 'donor' },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    const me = await api.get('/auth/me');
+    expect(me).toEqual({ id: 'u_1', role: 'donor' });
+    expect(getAccessToken()).toBe('fresh-token');
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(fetchMock.mock.calls[1][0]).toBe('/api/v1/auth/refresh');
+  });
+
+  it('clears session and notifies expiry when refresh fails on 401', async () => {
+    setAuthSession({
+      accessToken: 'expired-token',
+      refreshToken: 'bad-refresh',
+      role: 'coordinator',
+    });
+
+    const expiredListener = vi.fn();
+    window.addEventListener(SESSION_EXPIRED_EVENT, expiredListener);
+
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({
+          success: false,
+          error: { code: 'UNAUTHENTICATED', message: 'Expired' },
+        }),
+      })
+      .mockResolvedValueOnce({
+        ok: false,
+        status: 401,
+        headers: new Headers({ 'content-type': 'application/json' }),
+        json: async () => ({
+          success: false,
+          error: { code: 'UNAUTHENTICATED', message: 'Bad refresh' },
+        }),
+      });
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(api.get('/auth/me')).rejects.toMatchObject({ code: 'UNAUTHENTICATED' });
+    expect(getAuthSession()).toBeNull();
+    expect(expiredListener).toHaveBeenCalledTimes(1);
+
+    window.removeEventListener(SESSION_EXPIRED_EVENT, expiredListener);
   });
 });

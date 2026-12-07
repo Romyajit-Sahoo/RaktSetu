@@ -84,29 +84,34 @@ Patient confirms details
   <- 201 { trackingToken, status, bankResults }
 ```
 
-### 4.2 Verification and donor alerts
+### 4.2 Patient-triggered donor alerts & parallel review (CR-001)
 
 ```
-Coordinator taps Verify
-  -> POST /requests/:id/verify (role: coordinator)
-     -> status = verified, audit log
-     -> if no confirmed stock: matching.findPotentialDonors
-          - compatibility rules per component
-          - 2dsphere proximity
-          - consent recorded
-          - preliminary deferral filter (configurable)
-     -> notification.send (web push + dashboard alert)
-     -> emit status:changed to request:<token>
+Patient taps "Find donors near me"
+  -> POST /requests/:trackingToken/donor-alerts (guest with token)
+     -> safeguards.service (cooldown, wave wait, 24h donor cap, phone/IP daily limits)
+     -> matching.service (compatibility, 2dsphere proximity to hospitalLocation,
+                          3 consents, availability, deferral filter, excludeDonorIds)
+     -> save DonorMatch(status=notified, wave, expiresAt) + Notification
+     -> audit log ("donor_alert.sent")
+     -> emit donor:alert to donor:<id> & alerts:sent to request:<token>, hospital:<id>
+  <- 200 { wave, alertedCount, radiusKm, nextWaveAvailableAt, expiresAt }
+
+Coordinator reviews in parallel (no gate):
+  -> PATCH /requests/:id/review ({ reviewStatus: 'reviewed' | 'flagged' })
+     -> if 'flagged': cancel request, expire/cancel pending DonorMatch,
+        emit request:flagged to request:<token> & donor:<id>, audit log
 ```
 
-### 4.3 Donor response
+### 4.3 Donor response & patient-safe broadcast
 
 ```
-Donor taps "I'm willing"
+Donor taps "I'm willing" (+ unticked-by-default sharePhoneWithPatient)
   -> POST /donors/:id/response
-     -> save DonorMatch(status=willing), audit log
-     -> emit donor:responded to hospital:<id>
-Coordinator sees it live and phones the donor (tap-to-call)
+     -> donorResponse.service saves DonorMatch(status=willing, shareContact), audit log
+     -> emit donor:response (patient-safe: displayName, distanceKm, phone only if shareContact)
+        to request:<token>
+     -> emit donor:response (full payload incl. phone & shareContact) to hospital:<id>
 ```
 
 ### 4.4 Escalation job
@@ -222,8 +227,9 @@ Patient location and hospital location are separate fields.
 | ADR-02 | Single backend for all roles | One source of truth, simpler to build |
 | ADR-03 | Adapter per AI provider | Free tiers change. Swapping must be cheap |
 | ADR-04 | Confirmation before creation | AI errors must never create wrong emergency requests |
-| ADR-05 | Verification gates donor alerts, not bank search | Speed for patients, protection for donors |
-| ADR-06 | Coordinator tap-to-call as primary donor route | Web push is not guaranteed |
+| ADR-05 | Parallel hospital review instead of alert gate | CR-001 moves donor waves to patient trigger; safeguards + flagging stop abuse |
+| ADR-06 | Coordinator tap-to-call + optional donor phone share | Web push is unreliable; donors may optionally opt in to show phone to patients |
 | ADR-07 | Tracking by random token | No login for patients, no guessable IDs |
 | ADR-08 | Express handles orchestration | n8n no longer needed |
 | ADR-09 | Cron-style job inside the backend first | Redis and BullMQ add cost and complexity too early |
+| ADR-10 | Patient-triggered donor alerts with safeguards replace hospital-gated alerts, for speed. Hospital review runs in parallel and can flag fake requests. | Eliminates verification wait in emergencies while preserving safeguards, flagging, and auditability |

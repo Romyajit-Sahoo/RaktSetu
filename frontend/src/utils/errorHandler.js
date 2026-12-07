@@ -6,6 +6,8 @@ export const KNOWN_ERROR_CODES = new Set([
   'CONFLICT',
   'AI_LOW_CONFIDENCE',
   'RATE_LIMITED',
+  'ALERT_COOLDOWN',
+  'NO_MATCHING_DONORS',
   'AI_PROVIDER_ERROR',
   'INTERNAL_ERROR',
   'NETWORK_ERROR',
@@ -17,13 +19,20 @@ export const KNOWN_ERROR_CODES = new Set([
  * Normalized application error safe for UI display without exposing sensitive internals.
  */
 export class AppError extends Error {
-  constructor({ code = 'UNKNOWN_ERROR', message = '', status = 0, details = [] } = {}) {
+  constructor({
+    code = 'UNKNOWN_ERROR',
+    message = '',
+    status = 0,
+    details = [],
+    retryAfterSec = null,
+  } = {}) {
     const safeCode = KNOWN_ERROR_CODES.has(code) ? code : 'UNKNOWN_ERROR';
     super(message || safeCode);
     this.name = 'AppError';
     this.code = safeCode;
     this.status = status;
     this.details = Array.isArray(details) ? details : [];
+    this.retryAfterSec = typeof retryAfterSec === 'number' ? retryAfterSec : null;
     this.i18nKey = `errors.${safeCode}`;
   }
 }
@@ -65,6 +74,7 @@ export function normalizeApiError(err) {
       message: apiError?.message || '',
       status,
       details: apiError?.details || [],
+      retryAfterSec: apiError?.retryAfterSec ?? payload?.retryAfterSec ?? null,
     });
   }
 

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "b_a",
+    "name": "Demo Blood Bank A",
+    "area": "Bhubaneswar Central",
+    "address": "Bhubaneswar Central",
+    "city": "Bhubaneswar",
+    "phone": "0674-0000001",
+    "hospitalId": "h_aiims",
+    "location": { "type": "Point", "coordinates": [85.825, 20.27] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "b_b",
+    "name": "Demo Blood Bank B",
+    "area": "Patia",
+    "address": "Patia, Bhubaneswar",
+    "city": "Bhubaneswar",
+    "phone": "0674-0000002",
+    "hospitalId": "h_capital",
+    "location": { "type": "Point", "coordinates": [85.82, 20.355] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "b_c",
+    "name": "Demo Blood Bank C",
+    "area": "Cuttack",
+    "address": "Mangalabag, Cuttack",
+    "city": "Cuttack",
+    "phone": "0671-0000003",
+    "hospitalId": "h_scb",
+    "location": { "type": "Point", "coordinates": [85.88, 20.46] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "b_d",
+    "name": "Demo Blood Bank D",
+    "area": "Khandagiri",
+    "address": "Khandagiri, Bhubaneswar",
+    "city": "Bhubaneswar",
+    "phone": "0674-0000004",
+    "hospitalId": "h_aiims",
+    "location": { "type": "Point", "coordinates": [85.78, 20.25] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "b_e",
+    "name": "Demo Blood Bank E",
+    "area": "Jatni",
+    "address": "Jatni, Khordha",
+    "city": "Jatni",
+    "phone": "0674-0000005",
+    "hospitalId": "h_aiims",
+    "location": { "type": "Point", "coordinates": [85.7, 20.16] },
+    "verified": true,
+    "isMock": true
+  },
+  {
+    "id": "b_f",
+    "name": "Demo Blood Bank F",
+    "area": "Chandrasekharpur",
+    "address": "Chandrasekharpur, Bhubaneswar",
+    "city": "Bhubaneswar",
+    "phone": "0674-0000006",
+    "hospitalId": "h_capital",
+    "location": { "type": "Point", "coordinates": [85.81, 20.32] },
+    "verified": true,
+    "isMock": true
+  }
+]

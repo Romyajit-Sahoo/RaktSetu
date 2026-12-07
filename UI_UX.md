@@ -411,27 +411,42 @@ Rules
 - Map view uses OpenStreetMap pins, with the same cards in a bottom sheet
 - The Find Donors button is always available, and is highlighted when no green result exists or the nearest bank is far
 
-## 17. A13: Find donors
+## 17. A13: Find donors (live wave alerts — CR-001)
 
 ```
+Pre-tap:
 +----------------------------------+
 | ←   Find donors                  |
 +----------------------------------+
 |  We could not confirm blood at   |
 |  nearby banks yet.               |
+|  Registered consenting donors    |
+|  nearby will be asked if they    |
+|  can help. Final screening is    |
+|  done by qualified professionals.|
 |                                  |
-|  Registered donors nearby will   |
-|  be asked if they can help.      |
-|  The hospital checks every       |
-|  request first.                  |
-|                                  |
-|  [ ❤️ ASK NEARBY DONORS ]         |
-|  [ 🔁 SEARCH MORE BLOOD BANKS ]  |
+|  [ ❤️ FIND DONORS NEAR ME ]      |
+|  [ 🔎 SEARCH MORE BLOOD BANKS ]  |
 |  [ 📞 TALK TO HOSPITAL TEAM ]    |
++----------------------------------+
+
+After tap (live via Socket.IO):
++----------------------------------+
+| ←   Donors near you         🔊   |
++----------------------------------+
+|  🔔 Alert sent to 4 donors       |
+|  Waiting for replies...          |
+|  ✅ Willing to help (2)          |
+|   - Anita D. · 2.5 km [📞 CALL]  | (Call only if shared)
+|   - Rahul S. · 4.1 km            | (Hospital will contact)
+|  ⏳ Waiting: 2   ✖ Not avail: 0  |
+|  [ 🔔 ALERT MORE DONORS ]        | (disabled countdown until wave wait)
 +----------------------------------+
 ```
 
-After tapping: "✅ Request is with the hospital team. They will ask donors after checking it." The patient never sees donor names or phone numbers.
+- The hospital-team waiting box is removed. Tapping `Find donors near me` alerts consenting nearby donors immediately.
+- Patient sees first name + initial and distance only (`Call` appears only when that donor opted in); waiting and unavailable appear as counts only.
+- When a donor replies willing, the card updates live, plays a chime/announcement, and marks the `Donor replied` step green.
 
 ## 18. A14: Track my request
 
@@ -440,15 +455,16 @@ After tapping: "✅ Request is with the hospital team. They will ask donors afte
 | ←   Your request            🔊   |
 +----------------------------------+
 |   🩸 O+  ·  2 units  ·  AIIMS    |
+|   Review: Not yet reviewed       |
 |                                  |
 |   ✅ 1. Request received         |
 |   ✅ 2. Blood banks checked      |
-|   ⏳ 3. Hospital team is checking |
-|   ○  4. Arranging blood          |
+|   ✅ 3. Donors alerted           |
+|   ○  4. Donor replied            |
 |   ○  5. Done                     |
 |                                  |
-|   ❤️ 2 donors said they can help |
-|                                  |
+|   ❤️ Willing to help (2)         |
+|   - Anita D. · 2.5 km [📞 CALL]  |
 |   Last updated: 10:30            |
 |   [ 📞 CALL HOSPITAL TEAM ]      |
 |   [ 🔎 SEE BLOOD BANKS AGAIN ]   |
@@ -535,8 +551,11 @@ Each consent is separate, unticked by default, and explained in one sentence wit
 |  🔔 New request near you         |
 |  +----------------------------+  |
 |  | 🩸 O+ red cells needed       |  |
-|  | 📍 Near Cuttack              |  |
+|  | 📍 Near Bhubaneswar          |  |
 |  | Ref: R-9F2                   |  |
+|  | ⚠ Not yet reviewed by hospital|
+|  | ☐ Share my phone number with |  |
+|  |   the patient's family       |  |
 |  | [ ✅ I'M WILLING ]           |  |
 |  | [ ✖ NOT AVAILABLE ]         |  |
 |  +----------------------------+  |
@@ -546,8 +565,10 @@ Each consent is separate, unticked by default, and explained in one sentence wit
 +----------------------------------+
 ```
 
-- The alert shows only blood group, type, general area and reference
-- After tapping "I'm willing": "Thank you. The hospital team may call you. They will check if you can donate." No promise of donation
+- The alert shows only blood group, type, general area, reference, and `"Not yet reviewed by hospital"` badge when unreviewed.
+- The `"Share my phone number with the patient's family"` checkbox is **unticked by default**.
+- After tapping "I'm willing": `"Thank you. The patient's family or the hospital team may contact you. Final screening is done by qualified professionals."`
+- Expired alerts show `"This request has ended"`; flagged/cancelled requests show `"Request cancelled"`.
 - Consent screen lets the donor withdraw anything instantly
 
 ## 23. B3: Donor alert (push notification)
@@ -590,8 +611,8 @@ On mobile, the sidebar becomes a bottom bar. Staff screens can be denser but kee
 | Donors  |                                                    |
 | History | +------------------------------------------------+ |
 |         | | 🔴 CRITICAL  O+ PRBC x2   AIIMS   10 min ago   | |
-|         | | Status: ⏳ Awaiting verification               | |
-|         | | [ ✅ VERIFY ]  [ OPEN ]                        | |
+|         | | Review: ⚠ Not yet reviewed · Sent: 4 · Willing: 1| |
+|         | | [ ✅ MARK REVIEWED ] [ 🚩 FLAG AS FAKE ] [ OPEN ] | |
 |         | +------------------------------------------------+ |
 |         | | 🟠 URGENT    B+ Platelets x1   Capital  35 min | |
 |         | | Status: Donor search   2 donors willing        | |
@@ -600,22 +621,23 @@ On mobile, the sidebar becomes a bottom bar. Staff screens can be denser but kee
 +--------+----------------------------------------------------+
 ```
 
-- New requests appear instantly (Socket.IO) with a sound and highlight
+- New requests appear instantly (Socket.IO) with a sound, highlight, `"Not yet reviewed"` tag, and live Donor Alert Panel (sent, willing, waiting, unavailable)
 - Sorted by urgency, then age. Overdue items show a red "Escalate" tag
 
 **Request detail**
 
 ```
 +----------------------------------------------------------+
-| ← Request R-9F2          Status: Awaiting verification   |
+| ← Request R-9F2          Review: Not yet reviewed        |
 |----------------------------------------------------------|
 | 🩸 O+  ·  PRBC  ·  2 units  ·  AIIMS Bhubaneswar         |
 | Created via: Voice (Odia)   Helper: ASHA worker           |
 | Contact: 9XXXXXXXXX   [ 📞 CALL ]                         |
 | Slip photo: [ view ]                                      |
 |----------------------------------------------------------|
-| [ ✅ VERIFY REQUEST ]   [ ✖ REJECT ]                      |
+| [ ✅ MARK REVIEWED ]   [ 🚩 FLAG AS FAKE ]                |
 |----------------------------------------------------------|
+| Donor Alert Panel: Sent 4 · Willing 1 · Wait 3 · No 0    |
 | Blood bank results           | Potential donors           |
 | Bank A 🟢 4 units  [call]    | Donor 1 · 2.5 km · ✅ willing|
 | Bank B 🟡 old     [call]     |   [ 📞 CALL ]               |

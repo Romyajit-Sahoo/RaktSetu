@@ -2,13 +2,18 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { checkHealth } from '../services/api';
+import { hasSavedLanguage, SUPPORTED_LANGUAGES } from '../i18n';
+import { usePatientFrame } from '../hooks/usePatientFrame';
 
 /**
- * Home screen shell (A1 in UI_UX.md): one prominent "I need blood" action and simple secondary routes.
+ * Home screen (A1 + first-time A2 language prompt in UI_UX.md).
  */
 export function HomePage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [healthState, setHealthState] = useState('checking');
+  const [showLanguagePrompt, setShowLanguagePrompt] = useState(() => !hasSavedLanguage());
+
+  usePatientFrame(`${t('home.question')} ${t('home.needBlood')}`);
 
   useEffect(() => {
     let active = true;
@@ -23,6 +28,11 @@ export function HomePage() {
       active = false;
     };
   }, []);
+
+  const handleFirstLanguagePick = (code) => {
+    i18n.changeLanguage(code);
+    setShowLanguagePrompt(false);
+  };
 
   const statusText =
     healthState === 'checking'
@@ -40,6 +50,31 @@ export function HomePage() {
 
   return (
     <section className="space-y-6">
+      {showLanguagePrompt && (
+        <div
+          role="region"
+          aria-label={t('home.chooseLanguageTitle')}
+          className="rounded-btn border border-ink/20 bg-surface-card p-4 space-y-3"
+        >
+          <p className="text-body font-bold text-ink text-center">
+            {t('home.chooseLanguageTitle')}
+          </p>
+          <div className="grid grid-cols-3 gap-2">
+            {SUPPORTED_LANGUAGES.map((lang) => (
+              <button
+                key={lang.code}
+                type="button"
+                lang={lang.code}
+                onClick={() => handleFirstLanguagePick(lang.code)}
+                className="min-h-btn rounded-btn border border-ink/20 bg-surface hover:bg-brand-red hover:text-white text-ink font-bold text-body px-2 transition-colors"
+              >
+                {lang.nativeName}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       <div className="space-y-2 text-center">
         <h1 className="text-title text-ink">{t('home.question')}</h1>
       </div>

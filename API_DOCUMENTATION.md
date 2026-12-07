@@ -35,7 +35,9 @@ Error:
 | 404 | `NOT_FOUND` | Resource does not exist |
 | 409 | `CONFLICT` | Invalid state change |
 | 422 | `AI_LOW_CONFIDENCE` | AI could not extract reliably, ask the user |
+| 422 | `NO_MATCHING_DONORS` | No eligible consenting donors found for the wave (escalation hint returned) |
 | 429 | `RATE_LIMITED` | Too many requests |
+| 429 | `ALERT_COOLDOWN` | Alert wave cooldown active (`retryAfterSec` returned) |
 | 502 | `AI_PROVIDER_ERROR` | Speech or extraction provider failed |
 | 500 | `INTERNAL_ERROR` | Unexpected error |
 
@@ -43,8 +45,9 @@ Error:
 - `bloodGroup`: `A+`, `A-`, `B+`, `B-`, `AB+`, `AB-`, `O+`, `O-`
 - `component`: `whole_blood`, `prbc`, `platelets`, `plasma`
 - `urgency`: `critical`, `urgent`, `planned`
-- `status`: `submitted`, `awaiting_verification`, `verified`, `bank_search`, `donor_search`, `donor_responded`, `hospital_coordination`, `medical_screening`, `fulfilled`, `escalated`, `cancelled`, `closed`
-- `matchStatus`: `notified`, `willing`, `unavailable`
+- `status`: `submitted`, `bank_search`, `donor_search`, `donor_responded`, `hospital_coordination`, `medical_screening`, `fulfilled`, `escalated`, `cancelled`, `closed`
+- `reviewStatus`: `unreviewed`, `reviewed`, `flagged`
+- `matchStatus`: `notified`, `willing`, `unavailable`, `expired`, `cancelled`
 - `language`: `or`, `hi`, `en`
 
 ### Location format
@@ -158,10 +161,40 @@ Response `200`:
 }
 ```
 
-### POST `/requests/:id/verify` (coordinator)
-Marks the request verified and unlocks donor alerts.
+### POST `/requests/:trackingToken/donor-alerts` (guest with token)
+Starts a donor alert wave immediately (no hospital gate), subject to safeguards (`ALERT_COOLDOWN_MIN`, `WAVE_WAIT_MIN`, `MAX_ALERTS_PER_DONOR_24H`, daily phone/IP limits).
 
-Response `200`: `{ "success": true, "data": { "status": "verified" } }`
+Response `200`:
+```json
+{
+  "success": true,
+  "data": { "wave": 1, "alertedCount": 4, "radiusKm": 10, "nextWaveAvailableAt": "2026-12-07T10:20:00Z", "expiresAt": "2026-12-07T11:10:00Z" }
+}
+```
+Errors: `404 NOT_FOUND`, `409 CONFLICT` (closed/cancelled/flagged), `429 ALERT_COOLDOWN` (`retryAfterSec`), `429 RATE_LIMITED` (daily limits), `422 NO_MATCHING_DONORS` (with escalation hint).
+
+### GET `/requests/:trackingToken/donor-responses` (guest with token)
+Patient-safe live donor replies and counts (`phone` is `null` unless the donor opted in via `shareContact`):
+```json
+{
+  "success": true,
+  "data": {
+    "alertedCount": 4,
+    "waitingCount": 2,
+    "unavailableCount": 0,
+    "willing": [
+      { "displayName": "Anita D.", "distanceKm": 2.5, "phone": null, "respondedAt": "2026-12-07T10:12:00Z" }
+    ],
+    "nextWaveAvailableAt": "2026-12-07T10:20:00Z"
+  }
+}
+```
+
+### PATCH `/requests/:id/review` (coordinator)
+Parallel hospital review (`{ "reviewStatus": "reviewed" | "flagged" }`). `flagged` cancels the request, expires/cancels pending `DonorMatch` alerts, emits `request:flagged` to `request:<token>` and `donor:<id>`, and logs `AuditLog`.
+
+### POST `/requests/:id/verify` (coordinator, legacy alias)
+Marks `reviewStatus: "reviewed"` in parallel (does not gate donor alerts).
 
 ### PATCH `/requests/:id/status` (coordinator)
 ```json
@@ -231,9 +264,13 @@ Withdrawal takes effect immediately.
 
 ### POST `/donors/:id/response` (donor)
 ```json
-{ "requestRef": "r_9f2", "response": "willing" }
+{ "requestRef": "r_9f2", "response": "willing", "sharePhoneWithPatient": false }
 ```
-`response`: `willing`, `unavailable`. Emits `donor:responded` to the hospital room.
+`response`: `willing`, `unavailable`. Emits role-scoped `donor:response` (`request:<token>` receives patient-safe view with `phone` only if `sharePhoneWithPatient` is true; `hospital:<id>` receives full coordinator view) and `donor:responded`.
+
+### Dev mock endpoints (mounted ONLY when `MOCK_MODE=true`)
+- `POST /dev/mock/simulate-donor-response`: `{ "requestId": "...", "donorId": "...", "response": "willing", "sharePhone": true }`
+- `POST /dev/mock/reset`: `{ "scenario": "no_stock" }` (`no_stock` | `stock_available`) re-seeds mock data without touching non-mock records.
 
 ### POST `/donors/push-subscription` (donor)
 Stores the Web Push subscription.
@@ -332,10 +369,14 @@ Query: `entityId`, `actor`, `action`, `from`, `to`, `page`, `limit`.
 | Event | Room | Payload |
 |---|---|---|
 | `request:created` | `hospital:<id>` | `{ requestId, bloodGroup, component, units, urgency }` |
-| `request:verified` | `request:<token>` | `{ status }` |
-| `status:changed` | `request:<token>`, `hospital:<id>` | `{ requestId, status, updatedAt }` |
+| `alerts:sent` | `request:<token>`, `hospital:<id>` | `{ wave, alertedCount, nextWaveAvailableAt }` |
+| `donor:alert` | `donor:<id>` | `{ requestRef, bloodGroup, component, area, unreviewed, expiresAt }` |
+| `donor:response` | `request:<token>` | patient-safe: `{ displayName, distanceKm, response, phone, respondedAt, counts }` (`phone: null` unless shared) |
+| `donor:response` | `hospital:<id>` | full: `{ donorId, displayName, distanceKm, response, phone, shareContact, respondedAt, counts }` |
 | `donor:responded` | `hospital:<id>` | `{ requestId, donorId, response }` |
-| `donor:alert` | `donor:<id>` | `{ requestRef, bloodGroup, component, area }` |
+| `request:flagged` | `request:<token>`, `donor:<id>` | `{ requestRef }` |
+| `alerts:expired` | `request:<token>`, `donor:<id>` | `{ requestRef }` |
+| `status:changed` | `request:<token>`, `hospital:<id>` | `{ requestId, status, updatedAt }` |
 | `inventory:updated` | `bloodbank:<id>` | `{ bloodBankId, bloodGroup, component, unitsAvailable }` |
 | `escalation:triggered` | `hospital:<id>` | `{ requestId, reason }` |
 

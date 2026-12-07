@@ -52,6 +52,10 @@ function errorHandler(err, req, res, _next) {
       .json(formatErrorResponse('VALIDATION_ERROR', 'Invalid JSON payload', []));
   }
 
+  if (err.name === 'MulterError') {
+    return res.status(400).json(formatErrorResponse('VALIDATION_ERROR', err.message, []));
+  }
+
   const statusCode = Number.isInteger(err.statusCode) ? err.statusCode : 500;
   const code = err.code || (statusCode === 500 ? 'INTERNAL_ERROR' : 'REQUEST_ERROR');
   const message =

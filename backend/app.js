@@ -9,16 +9,11 @@ const apiRoutes = require('./src/routes');
 
 const app = express();
 
-const allowedOrigins = env.clientUrl
-  .split(',')
-  .map((origin) => origin.trim())
-  .filter(Boolean);
-
 app.use(helmet());
 app.use(
   cors({
     origin(origin, callback) {
-      if (!origin || allowedOrigins.includes(origin)) {
+      if (!origin || env.allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
       return callback(new AppError(403, 'FORBIDDEN', 'Origin not allowed by CORS'));
