@@ -2,7 +2,7 @@
   {
     "id": "d_01",
     "displayName": "Anita D.",
-    "phone": "9000000001",
+    "phone": "7854090365",
     "bloodGroup": "O+",
     "generalArea": "Patrapada, Bhubaneswar",
     "location": { "type": "Point", "coordinates": [85.79, 20.24] },
@@ -14,7 +14,7 @@
   {
     "id": "d_02",
     "displayName": "Rahul S.",
-    "phone": "9000000002",
+    "phone": "8249397458",
     "bloodGroup": "O+",
     "generalArea": "Khandagiri, Bhubaneswar",
     "location": { "type": "Point", "coordinates": [85.81, 20.25] },
@@ -26,7 +26,7 @@
   {
     "id": "d_03",
     "displayName": "Priya M.",
-    "phone": "9000000003",
+    "phone": "865247896",
     "bloodGroup": "O-",
     "generalArea": "Unit 6, Bhubaneswar",
     "location": { "type": "Point", "coordinates": [85.82, 20.27] },
